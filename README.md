@@ -1,1 +1,2 @@
-# ai-english-coach
+# AI English Coach Lite
+Upload files to GitHub Pages.
