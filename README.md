@@ -1,2 +1,1 @@
-# AI English Coach Lite
-Upload files to GitHub Pages.
+Upload all files to GitHub Pages and enable Pages.
