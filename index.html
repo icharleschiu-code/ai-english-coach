@@ -1,13 +1,378 @@
-<div class="card">
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<h3>🎤 Speaking Coach</h3>
+<title>AI English Coach</title>
 
-<button id="startSpeaking">
-🎙 Start Speaking
-</button>
+<link rel="manifest" href="manifest.json">
 
-<p id="speakingStatus">
-Ready
+<style>
+
+:root{
+--green:#58CC02;
+--blue:#1CB0F6;
+--purple:#CE82FF;
+--gold:#FFD700;
+}
+
+body{
+font-family:Arial,sans-serif;
+margin:0;
+background:#f7f7f7;
+}
+
+.container{
+max-width:600px;
+margin:auto;
+padding:16px;
+}
+
+.hero{
+background:linear-gradient(
+135deg,
+var(--green),
+var(--blue)
+);
+
+color:white;
+padding:24px;
+border-radius:24px;
+}
+
+.card{
+background:white;
+padding:16px;
+margin-top:16px;
+border-radius:16px;
+box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+
+.progress{
+width:100%;
+height:16px;
+background:#e5e5e5;
+border-radius:10px;
+overflow:hidden;
+}
+
+.progress-bar{
+height:100%;
+background:var(--gold);
+width:0%;
+}
+
+.mission{
+display:block;
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:14px;
+font-size:16px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+}
+
+.green{background:#58CC02;}
+.yellow{background:#FFB500;}
+.blue{background:#1CB0F6;}
+.purple{background:#CE82FF;}
+.orange{background:#FF7F27;}
+.red{background:#FF4B4B;}
+
+.stat{
+font-size:24px;
+font-weight:bold;
+}
+
+button{
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="hero">
+
+<h1>🎓 AI English Coach</h1>
+
+<p>High School Edition</p>
+
+<h2 id="level">
+Level 1
+</h2>
+
+<div class="progress">
+<div
+id="xpBar"
+class="progress-bar">
+</div>
+</div>
+
+<p>
+XP:
+<span id="xp">
+0
+</span>
+/
+100
+</p>
+
+<p>
+🔥 Streak:
+<span id="streak">
+0
+</span>
+Days
 </p>
 
 </div>
+
+<div class="card">
+
+<h3>🎯 Today's Goal</h3>
+
+<p>
+
+Practice English
+for 15 minutes
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Choose Your Mission</h3>
+
+<button
+class="mission green">
+🟢 Self Introduction
+</button>
+
+<button
+class="mission yellow">
+🟡 Daily Conversation
+</button>
+
+<button
+class="mission blue">
+🔵 Travel English
+</button>
+
+<button
+class="mission purple">
+🟣 Interview English
+</button>
+
+<button
+class="mission orange">
+🟠 Shadowing Lab
+</button>
+
+<button
+class="mission red">
+🔴 Daily Challenge
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>📈 Progress Dashboard</h3>
+
+<p>
+
+XP
+
+<div
+class="stat"
+id="xpDisplay">
+0
+</div>
+
+</p>
+
+<p>
+
+Practice Count
+
+<div
+class="stat"
+id="practiceCount">
+0
+</div>
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>🏆 Achievement</h3>
+
+<p id="badge">
+
+🥉 New Speaker
+
+</p>
+
+</div>
+
+<div class="card">
+
+<button
+id="installBtn">
+
+📲 Install App
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let xp =
+Number(
+localStorage.getItem("xp")
+) || 0;
+
+let practice =
+Number(
+localStorage.getItem("practice")
+) || 0;
+
+function updateUI(){
+
+document.getElementById(
+"xp"
+).innerText=xp;
+
+document.getElementById(
+"xpDisplay"
+).innerText=xp;
+
+document.getElementById(
+"practiceCount"
+).innerText=practice;
+
+let level=1;
+
+if(xp>=100) level=2;
+if(xp>=300) level=3;
+if(xp>=600) level=4;
+if(xp>=1000) level=5;
+
+document.getElementById(
+"level"
+).innerText=
+"Level "+level;
+
+document.getElementById(
+"xpBar"
+).style.width=
+Math.min(
+(xp%100),
+100
+)+"%";
+
+let badge=
+"🥉 New Speaker";
+
+if(practice>=10)
+badge="🥈 Active Learner";
+
+if(practice>=25)
+badge="🥇 English Star";
+
+if(practice>=50)
+badge="🏆 Master Speaker";
+
+document.getElementById(
+"badge"
+).innerText=
+badge;
+
+}
+
+updateUI();
+
+document
+.querySelectorAll(".mission")
+.forEach(btn=>{
+
+btn.onclick=()=>{
+
+xp+=10;
+
+practice++;
+
+localStorage.setItem(
+"xp",
+xp
+);
+
+localStorage.setItem(
+"practice",
+practice
+);
+
+updateUI();
+
+alert(
+"Great! +10 XP"
+);
+
+};
+
+});
+
+let deferredPrompt;
+
+window.addEventListener(
+"beforeinstallprompt",
+e=>{
+
+e.preventDefault();
+
+deferredPrompt=e;
+
+});
+
+installBtn.onclick=
+async()=>{
+
+if(deferredPrompt){
+
+deferredPrompt.prompt();
+
+}
+
+};
+
+if(
+"serviceWorker"
+in navigator
+){
+
+navigator
+.serviceWorker
+.register(
+"service-worker.js"
+);
+
+}
+
+</script>
+
+</body>
+</html>
