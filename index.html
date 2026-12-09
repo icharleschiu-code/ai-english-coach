@@ -187,7 +187,67 @@ class="mission red">
 <div class="card">
 
 <h3>📈 Progress Dashboard</h3>
+<div class="card">
 
+<h3>🎤 Speaking Coach</h3>
+
+<button id="startSpeaking" class="mission green">
+🎙 Start Speaking
+</button>
+
+<p id="speakingStatus">
+Ready
+</p>
+
+</div>
+<div class="card">
+
+<h3>📄 Transcript</h3>
+
+<div id="transcript">
+
+Waiting for speech...
+
+</div>
+
+</div>
+<div class="card">
+
+<h3>🏅 Score</h3>
+
+<div
+id="score"
+class="stat">
+
+--
+
+</div>
+
+</div>
+<div class="card">
+
+<h3>💬 Feedback</h3>
+
+<div id="feedback">
+
+Speak to begin.
+
+</div>
+
+</div>
+<div class="card">
+
+<h3>🤖 AI Coach</h3>
+
+<div id="followup">
+
+Waiting...
+
+</div>
+
+</div>
+
+  
 <p>
 
 XP
@@ -305,6 +365,175 @@ badge;
 }
 
 updateUI();
+  function calculateScore(text){
+
+let score = 60;
+
+score += Math.min(
+text.split(" ").length * 2,
+20
+);
+
+score += Math.min(
+Math.floor(text.length / 3),
+20
+);
+
+return Math.min(score,100);
+
+}
+function feedbackMessage(){
+
+const list = [
+
+"Excellent confidence!",
+
+"Very clear sentence!",
+
+"Great effort!",
+
+"Good speaking pace!",
+
+"Nice vocabulary!",
+
+"Keep practicing!"
+
+];
+
+return list[
+Math.floor(
+Math.random()*list.length
+)
+];
+
+}
+function getFollowup(text){
+
+text=text.toLowerCase();
+
+if(text.includes("basketball"))
+return "Why do you like basketball?";
+
+if(text.includes("travel"))
+return "Which country would you like to visit next?";
+
+if(text.includes("food"))
+return "What food do you enjoy most?";
+
+if(text.includes("school"))
+return "What is your favorite subject?";
+
+return "Can you tell me more?";
+
+}
+function startRecognition(){
+
+const SR =
+
+window.SpeechRecognition ||
+
+window.webkitSpeechRecognition;
+
+if(!SR){
+
+alert(
+"Speech Recognition not supported."
+);
+
+return;
+
+}
+
+const recognition =
+new SR();
+
+recognition.lang =
+"en-US";
+
+recognition.interimResults =
+false;
+
+recognition.continuous =
+false;
+
+recognition.onstart = ()=>{
+
+document.getElementById(
+"speakingStatus"
+).innerText =
+"🎤 Listening...";
+
+};
+
+recognition.onresult =
+(event)=>{
+
+const text =
+event.results[0][0]
+.transcript;
+
+document.getElementById(
+"transcript"
+).innerText =
+text;
+
+let score =
+calculateScore(text);
+
+document.getElementById(
+"score"
+).innerText =
+score + "/100";
+
+document.getElementById(
+"feedback"
+).innerText =
+feedbackMessage();
+
+document.getElementById(
+"followup"
+).innerText =
+getFollowup(text);
+
+xp += 10;
+
+practice++;
+
+localStorage.setItem(
+"xp",
+xp
+);
+
+localStorage.setItem(
+"practice",
+practice
+);
+
+updateUI();
+
+};
+
+recognition.onend = ()=>{
+
+document.getElementById(
+"speakingStatus"
+).innerText =
+"Ready";
+
+};
+
+recognition.start();
+
+}
+document
+.getElementById(
+"startSpeaking"
+)
+.addEventListener(
+"click",
+startRecognition
+);
+
 
 document
 .querySelectorAll(".mission")
