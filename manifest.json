@@ -1,1 +1,8 @@
-{"name":"AI English Coach Lite v4","short_name":"Coach","display":"standalone","start_url":"./","theme_color":"#2563eb","background_color":"#ffffff"}
+{
+  "name": "AI English Coach",
+  "short_name": "AI Coach",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#58CC02"
+}
